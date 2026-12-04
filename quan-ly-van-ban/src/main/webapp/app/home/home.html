@@ -1,0 +1,42 @@
+<main class="dashboard">
+  <header class="welcome">
+    <div>
+      <div class="eyebrow">HỆ THỐNG QUẢN LÝ VĂN BẢN ĐIỆN TỬ</div>
+      <h1>Quản lý văn bản</h1>
+      @if (account(); as currentUser) {
+        <p>Xin chào <strong>{{ currentUser.login }}</strong>, đây là không gian làm việc của bạn.</p>
+      } @else {
+        <p>Theo dõi, phân luồng và xử lý văn bản tập trung.</p>
+      }
+    </div>
+    @if (account()) {
+      <a class="primary-action" routerLink="/van-ban/new"><span>＋</span> Tạo văn bản</a>
+    } @else {
+      <button class="primary-action" type="button" (click)="login()">Đăng nhập</button>
+    }
+  </header>
+
+  <section class="stats" aria-label="Lối tắt quản lý">
+    <a class="stat-card" routerLink="/van-ban" [queryParams]="{ 'filter[loai.equals]': 'DEN' }">
+      <span class="stat-icon incoming">↓</span><span class="stat-label">Văn bản đến</span><strong>Theo dõi văn bản đến</strong><small>Tiếp nhận và phân công xử lý</small>
+    </a>
+    <a class="stat-card" routerLink="/van-ban" [queryParams]="{ 'filter[loai.equals]': 'DI' }">
+      <span class="stat-icon outgoing">↑</span><span class="stat-label">Văn bản đi</span><strong>Quản lý văn bản đi</strong><small>Phát hành và tra cứu văn bản</small>
+    </a>
+    <a class="stat-card" routerLink="/lich-su-xu-ly">
+      <span class="stat-icon history">◷</span><span class="stat-label">Lịch sử xử lý</span><strong>Dòng thời gian công việc</strong><small>Xem hoạt động và tiến độ xử lý</small>
+    </a>
+    <a class="stat-card" routerLink="/tep-dinh-kem">
+      <span class="stat-icon files">▤</span><span class="stat-label">Tệp đính kèm</span><strong>Kho tài liệu</strong><small>Tìm và quản lý tệp văn bản</small>
+    </a>
+  </section>
+
+  <section class="workspace">
+    <div class="section-heading"><div><span class="eyebrow">TRUY CẬP NHANH</span><h2>Bắt đầu công việc</h2></div><span class="secure">● Dữ liệu được phân quyền</span></div>
+    <div class="quick-links">
+      <a routerLink="/van-ban"><span>▤</span><div><strong>Danh sách văn bản</strong><small>Tìm kiếm, lọc và cập nhật hồ sơ</small></div><b>→</b></a>
+      <a routerLink="/van-ban/new"><span>＋</span><div><strong>Tiếp nhận văn bản</strong><small>Tạo hồ sơ văn bản mới</small></div><b>→</b></a>
+      <a routerLink="/lich-su-xu-ly"><span>◷</span><div><strong>Tra cứu xử lý</strong><small>Kiểm tra lịch sử thao tác</small></div><b>→</b></a>
+    </div>
+  </section>
+</main>

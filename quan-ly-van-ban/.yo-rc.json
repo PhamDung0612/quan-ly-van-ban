@@ -1,0 +1,22 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "quanLyVanBan",
+    "buildTool": "maven",
+    "clientFramework": "angular",
+    "creationTimestamp": 1701994617587,
+    "databaseType": "sql",
+    "defaultCommand": "app",
+    "devDatabaseType": "mssql",
+    "enableTranslation": false,
+    "entities": ["VanBan", "LichSuXuLy", "TepDinhKem"],
+    "jhipsterVersion": "9.4.0",
+    "jwtSecretKey": "NjVlNzIwNzM4MzYyMTIyYTA4OGU3N2E0MTJiMTczZjgwYjM4NzllY2Y5MDM1YTQyN2RjMWNkOGRiNzc0MjY3MTJiNzBmZWQwYmQ5ZjRlZjk2ZDAwNzA2Y2RhYjc5ZTQxNWFiMTBhZWRmODZmMTllZTEwNjQzMjQ3YjM0NjIwYzc=",
+    "lastLiquibaseTimestamp": 1701994797000,
+    "nativeLanguage": "en",
+    "packageName": "vn.demo.quanlyvanban",
+    "prodDatabaseType": "mssql",
+    "skipUserManagement": false
+  }
+}

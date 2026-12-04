@@ -1,0 +1,15 @@
+export enum TrangThaiVanBan {
+  CHO_VAO_SO = 'CHO_VAO_SO',
+
+  CHO_XU_LY = 'CHO_XU_LY',
+
+  DU_THAO = 'DU_THAO',
+
+  CHO_LANH_DAO_PHE_DUYET = 'CHO_LANH_DAO_PHE_DUYET',
+
+  CHO_CAP_SO = 'CHO_CAP_SO',
+
+  DA_XU_LY = 'DA_XU_LY',
+
+  DA_PHAT_HANH = 'DA_PHAT_HANH',
+}

@@ -1,0 +1,85 @@
+application {
+  config {
+    baseName quanLyVanBan
+    applicationType monolith
+    packageName vn.demo.quanlyvanban
+    authenticationType jwt
+    buildTool maven
+    clientFramework angular
+    databaseType sql
+    devDatabaseType mssql
+    prodDatabaseType mssql
+    enableTranslation false
+    skipUserManagement false
+  }
+  entities *
+}
+
+enum LoaiVanBan {
+  DEN,
+  DI
+}
+
+enum TrangThaiVanBan {
+  CHO_VAO_SO,
+  CHO_XU_LY,
+  DU_THAO,
+  CHO_LANH_DAO_PHE_DUYET,
+  CHO_CAP_SO,
+  DA_XU_LY,
+  DA_PHAT_HANH
+}
+
+enum HanhDongXuLy {
+  TAO,
+  VAO_SO,
+  PHAN_CONG,
+  TRINH_DUYET,
+  PHE_DUYET,
+  TRA_LAI,
+  CAP_SO,
+  HOAN_TAT_XU_LY,
+  PHAT_HANH
+}
+
+entity VanBan {
+  trichYeu String required maxlength(500)
+  soKyHieu String maxlength(50)
+  soVaoSo Integer min(1)
+  soDi Integer min(1)
+  loai LoaiVanBan required
+  trangThai TrangThaiVanBan required
+  coQuanGui String maxlength(255)
+  noiNhan String maxlength(500)
+  ngayDen LocalDate
+  ngayPhatHanh LocalDate
+  hanXuLy LocalDate
+  ngayTao Instant required
+}
+
+entity LichSuXuLy {
+  hanhDong HanhDongXuLy required
+  trangThaiTruoc TrangThaiVanBan
+  trangThaiSau TrangThaiVanBan required
+  ghiChu String maxlength(1000)
+  thoiDiem Instant required
+}
+
+entity TepDinhKem {
+  tenTep String required maxlength(255)
+  duongDan String required maxlength(1000)
+}
+
+relationship ManyToOne {
+  VanBan{nguoiTao(login) required} to User with builtInEntity
+  VanBan{nguoiPhuTrach(login)} to User with builtInEntity
+  VanBan{vanBanDenDuocTraLoi(trichYeu)} to VanBan
+  LichSuXuLy{vanBan(trichYeu) required} to VanBan
+  LichSuXuLy{nguoiThucHien(login) required} to User with builtInEntity
+  TepDinhKem{vanBan(trichYeu) required} to VanBan
+}
+
+dto * with mapstruct
+service * with serviceClass
+filter VanBan
+paginate * with pagination

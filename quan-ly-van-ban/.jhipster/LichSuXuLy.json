@@ -1,0 +1,60 @@
+{
+  "annotations": {
+    "changelogDate": "20231208001857"
+  },
+  "applications": ["quanLyVanBan"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "hanhDong",
+      "fieldType": "HanhDongXuLy",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "TAO,VAO_SO,PHAN_CONG,TRINH_DUYET,PHE_DUYET,TRA_LAI,CAP_SO,HOAN_TAT_XU_LY,PHAT_HANH"
+    },
+    {
+      "fieldName": "trangThaiTruoc",
+      "fieldType": "TrangThaiVanBan",
+      "fieldValues": "CHO_VAO_SO,CHO_XU_LY,DU_THAO,CHO_LANH_DAO_PHE_DUYET,CHO_CAP_SO,DA_XU_LY,DA_PHAT_HANH"
+    },
+    {
+      "fieldName": "trangThaiSau",
+      "fieldType": "TrangThaiVanBan",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "CHO_VAO_SO,CHO_XU_LY,DU_THAO,CHO_LANH_DAO_PHE_DUYET,CHO_CAP_SO,DA_XU_LY,DA_PHAT_HANH"
+    },
+    {
+      "fieldName": "ghiChu",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "1000"
+    },
+    {
+      "fieldName": "thoiDiem",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "LichSuXuLy",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "trichYeu",
+      "otherEntityName": "vanBan",
+      "relationshipName": "vanBan",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "nguoiThucHien",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required",
+      "relationshipWithBuiltInEntity": true
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity VanBan.
+    -->
+    <changeSet id="20231208001757-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="nguoi_tao_id"
+                                 baseTableName="van_ban"
+                                 constraintName="fk_van_ban__nguoi_tao_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="nguoi_phu_trach_id"
+                                 baseTableName="van_ban"
+                                 constraintName="fk_van_ban__nguoi_phu_trach_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="van_ban_den_duoc_tra_loi_id"
+                                 baseTableName="van_ban"
+                                 constraintName="fk_van_ban__van_ban_den_duoc_tra_loi_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="van_ban"
+                                 />
+    </changeSet>
+</databaseChangeLog>

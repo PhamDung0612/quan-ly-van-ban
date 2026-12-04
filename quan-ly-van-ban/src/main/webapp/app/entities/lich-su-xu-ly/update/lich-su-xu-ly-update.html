@@ -1,0 +1,220 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-lich-su-xu-ly-heading" data-cy="LichSuXuLyCreateUpdateHeading">Create or edit a Lich Su Xu Ly</h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let hanhDongRef = editForm.get('hanhDong')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_hanhDong">Hanh Dong</label>
+          <select class="form-select" name="hanhDong" formControlName="hanhDong" id="field_hanhDong" data-cy="hanhDong">
+            <option [ngValue]="null"></option>
+            @for (hanhDongXuLy of hanhDongXuLyValues; track $index) {
+              <option [value]="hanhDongXuLy">
+                {{
+                  {
+                    null: '',
+                    TAO: 'TAO',
+                    VAO_SO: 'VAO_SO',
+                    PHAN_CONG: 'PHAN_CONG',
+                    TRINH_DUYET: 'TRINH_DUYET',
+                    PHE_DUYET: 'PHE_DUYET',
+                    TRA_LAI: 'TRA_LAI',
+                    CAP_SO: 'CAP_SO',
+                    HOAN_TAT_XU_LY: 'HOAN_TAT_XU_LY',
+                    PHAT_HANH: 'PHAT_HANH',
+                  }[hanhDongXuLy]
+                }}
+              </option>
+            }
+          </select>
+          @if (hanhDongRef.invalid && (hanhDongRef.dirty || hanhDongRef.touched)) {
+            <div>
+              @if (hanhDongRef.errors?.required) {
+                <small class="form-text text-danger">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_trangThaiTruoc">Trang Thai Truoc</label>
+          <select
+            class="form-select"
+            name="trangThaiTruoc"
+            formControlName="trangThaiTruoc"
+            id="field_trangThaiTruoc"
+            data-cy="trangThaiTruoc"
+          >
+            <option [ngValue]="null"></option>
+            @for (trangThaiVanBan of trangThaiVanBanValues; track $index) {
+              <option [value]="trangThaiVanBan">
+                {{
+                  {
+                    null: '',
+                    CHO_VAO_SO: 'CHO_VAO_SO',
+                    CHO_XU_LY: 'CHO_XU_LY',
+                    DU_THAO: 'DU_THAO',
+                    CHO_LANH_DAO_PHE_DUYET: 'CHO_LANH_DAO_PHE_DUYET',
+                    CHO_CAP_SO: 'CHO_CAP_SO',
+                    DA_XU_LY: 'DA_XU_LY',
+                    DA_PHAT_HANH: 'DA_PHAT_HANH',
+                  }[trangThaiVanBan]
+                }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @let trangThaiSauRef = editForm.get('trangThaiSau')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_trangThaiSau">Trang Thai Sau</label>
+          <select class="form-select" name="trangThaiSau" formControlName="trangThaiSau" id="field_trangThaiSau" data-cy="trangThaiSau">
+            <option [ngValue]="null"></option>
+            @for (trangThaiVanBan of trangThaiVanBanValues; track $index) {
+              <option [value]="trangThaiVanBan">
+                {{
+                  {
+                    null: '',
+                    CHO_VAO_SO: 'CHO_VAO_SO',
+                    CHO_XU_LY: 'CHO_XU_LY',
+                    DU_THAO: 'DU_THAO',
+                    CHO_LANH_DAO_PHE_DUYET: 'CHO_LANH_DAO_PHE_DUYET',
+                    CHO_CAP_SO: 'CHO_CAP_SO',
+                    DA_XU_LY: 'DA_XU_LY',
+                    DA_PHAT_HANH: 'DA_PHAT_HANH',
+                  }[trangThaiVanBan]
+                }}
+              </option>
+            }
+          </select>
+          @if (trangThaiSauRef.invalid && (trangThaiSauRef.dirty || trangThaiSauRef.touched)) {
+            <div>
+              @if (trangThaiSauRef.errors?.required) {
+                <small class="form-text text-danger">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let ghiChuRef = editForm.get('ghiChu')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_ghiChu">Ghi Chu</label>
+          <input type="text" class="form-control" name="ghiChu" id="field_ghiChu" data-cy="ghiChu" formControlName="ghiChu" />
+          @if (ghiChuRef.invalid && (ghiChuRef.dirty || ghiChuRef.touched)) {
+            <div>
+              @if (ghiChuRef.errors?.maxlength) {
+                <small class="form-text text-danger">This field cannot be longer than 1000 characters.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let thoiDiemRef = editForm.get('thoiDiem')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_thoiDiem">Thoi Diem</label>
+          <div class="d-flex">
+            <input
+              id="field_thoiDiem"
+              data-cy="thoiDiem"
+              type="datetime-local"
+              class="form-control"
+              name="thoiDiem"
+              formControlName="thoiDiem"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (thoiDiemRef.invalid && (thoiDiemRef.dirty || thoiDiemRef.touched)) {
+            <div>
+              @if (thoiDiemRef.errors?.required) {
+                <small class="form-text text-danger">This field is required.</small>
+              }
+              <small class="form-text text-danger" [hidden]="!thoiDiemRef.errors?.datetimelocal"
+                >This field should be a date and time.</small
+              >
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_vanBan">Van Ban</label>
+          <select
+            class="form-select"
+            id="field_vanBan"
+            data-cy="vanBan"
+            name="vanBan"
+            formControlName="vanBan"
+            [compareWith]="compareVanBan"
+          >
+            @if (!editForm.get('vanBan')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (vanBanOption of vanBansSharedCollection(); track $index) {
+              <option [ngValue]="vanBanOption">{{ vanBanOption.trichYeu }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['vanBan'])!.invalid && (editForm.get(['vanBan'])!.dirty || editForm.get(['vanBan'])!.touched)) {
+          <div>
+            @if (editForm.get(['vanBan'])?.errors?.required) {
+              <small class="form-text text-danger">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_nguoiThucHien">Nguoi Thuc Hien</label>
+          <select
+            class="form-select"
+            id="field_nguoiThucHien"
+            data-cy="nguoiThucHien"
+            name="nguoiThucHien"
+            formControlName="nguoiThucHien"
+            [compareWith]="compareUser"
+          >
+            @if (!editForm.get('nguoiThucHien')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (userOption of usersSharedCollection(); track $index) {
+              <option [ngValue]="userOption">{{ userOption.login }}</option>
+            }
+          </select>
+        </div>
+        @if (
+          editForm.get(['nguoiThucHien'])!.invalid && (editForm.get(['nguoiThucHien'])!.dirty || editForm.get(['nguoiThucHien'])!.touched)
+        ) {
+          <div>
+            @if (editForm.get(['nguoiThucHien'])?.errors?.required) {
+              <small class="form-text text-danger">This field is required.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span>Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span>Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

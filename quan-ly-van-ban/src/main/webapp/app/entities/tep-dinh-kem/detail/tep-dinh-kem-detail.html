@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (tepDinhKem(); as tepDinhKemRef) {
+      <div>
+        <h2 data-cy="tepDinhKemDetailsHeading"><span>Tep Dinh Kem</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>ID</span></dt>
+          <dd>
+            <span>{{ tepDinhKemRef.id }}</span>
+          </dd>
+          <dt><span>Ten Tep</span></dt>
+          <dd>
+            <span>{{ tepDinhKemRef.tenTep }}</span>
+          </dd>
+          <dt><span>Duong Dan</span></dt>
+          <dd>
+            <span>{{ tepDinhKemRef.duongDan }}</span>
+          </dd>
+          <dt><span>Van Ban</span></dt>
+          <dd>
+            @if (tepDinhKem()!.vanBan) {
+              <div>
+                <a [routerLink]="['/van-ban', tepDinhKem()!.vanBan?.id, 'view']">{{ tepDinhKemRef.vanBan?.trichYeu }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/tep-dinh-kem', tepDinhKemRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

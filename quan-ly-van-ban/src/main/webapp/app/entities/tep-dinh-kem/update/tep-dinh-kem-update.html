@@ -1,0 +1,92 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-tep-dinh-kem-heading" data-cy="TepDinhKemCreateUpdateHeading">Create or edit a Tep Dinh Kem</h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let tenTepRef = editForm.get('tenTep')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_tenTep">Ten Tep</label>
+          <input type="text" class="form-control" name="tenTep" id="field_tenTep" data-cy="tenTep" formControlName="tenTep" />
+          @if (tenTepRef.invalid && (tenTepRef.dirty || tenTepRef.touched)) {
+            <div>
+              @if (tenTepRef.errors?.required) {
+                <small class="form-text text-danger">This field is required.</small>
+              }
+              @if (tenTepRef.errors?.maxlength) {
+                <small class="form-text text-danger">This field cannot be longer than 255 characters.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let duongDanRef = editForm.get('duongDan')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_duongDan">Duong Dan</label>
+          <input type="text" class="form-control" name="duongDan" id="field_duongDan" data-cy="duongDan" formControlName="duongDan" />
+          @if (duongDanRef.invalid && (duongDanRef.dirty || duongDanRef.touched)) {
+            <div>
+              @if (duongDanRef.errors?.required) {
+                <small class="form-text text-danger">This field is required.</small>
+              }
+              @if (duongDanRef.errors?.maxlength) {
+                <small class="form-text text-danger">This field cannot be longer than 1000 characters.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_vanBan">Van Ban</label>
+          <select
+            class="form-select"
+            id="field_vanBan"
+            data-cy="vanBan"
+            name="vanBan"
+            formControlName="vanBan"
+            [compareWith]="compareVanBan"
+          >
+            @if (!editForm.get('vanBan')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (vanBanOption of vanBansSharedCollection(); track $index) {
+              <option [ngValue]="vanBanOption">{{ vanBanOption.trichYeu }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['vanBan'])!.invalid && (editForm.get(['vanBan'])!.dirty || editForm.get(['vanBan'])!.touched)) {
+          <div>
+            @if (editForm.get(['vanBan'])?.errors?.required) {
+              <small class="form-text text-danger">This field is required.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span>Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span>Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

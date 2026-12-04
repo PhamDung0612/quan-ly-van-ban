@@ -1,0 +1,192 @@
+<div>
+  <h2 id="page-heading" data-cy="LichSuXuLyHeading">
+    <span>Lịch sử xử lý</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span>Tải lại danh sách</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-lich-su-xu-ly"
+        [routerLink]="['/lich-su-xu-ly/new']"
+      >
+        <fa-icon icon="plus" />
+        <span>Thêm lịch sử xử lý</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (lichSuXuLies().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span>Chưa có lịch sử xử lý</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span>ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="hanhDong">
+              <div class="d-flex">
+                <span>Hành động</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="trangThaiTruoc">
+              <div class="d-flex">
+                <span>Trạng thái trước</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="trangThaiSau">
+              <div class="d-flex">
+                <span>Trạng thái sau</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="ghiChu">
+              <div class="d-flex">
+                <span>Ghi chú</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="thoiDiem">
+              <div class="d-flex">
+                <span>Thời điểm</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="vanBan.trichYeu">
+              <div class="d-flex">
+                <span>Văn bản</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="nguoiThucHien.login">
+              <div class="d-flex">
+                <span>Người thực hiện</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lichSuXuLy of lichSuXuLies(); track trackId(lichSuXuLy)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/lich-su-xu-ly', lichSuXuLy.id, 'view']">{{ lichSuXuLy.id }}</a>
+              </td>
+              <td>
+                {{
+                  {
+                    null: '',
+                    TAO: 'TAO',
+                    VAO_SO: 'VAO_SO',
+                    PHAN_CONG: 'PHAN_CONG',
+                    TRINH_DUYET: 'TRINH_DUYET',
+                    PHE_DUYET: 'PHE_DUYET',
+                    TRA_LAI: 'TRA_LAI',
+                    CAP_SO: 'CAP_SO',
+                    HOAN_TAT_XU_LY: 'HOAN_TAT_XU_LY',
+                    PHAT_HANH: 'PHAT_HANH',
+                  }[lichSuXuLy.hanhDong ?? 'null']
+                }}
+              </td>
+              <td>
+                {{
+                  {
+                    null: '',
+                    CHO_VAO_SO: 'CHO_VAO_SO',
+                    CHO_XU_LY: 'CHO_XU_LY',
+                    DU_THAO: 'DU_THAO',
+                    CHO_LANH_DAO_PHE_DUYET: 'CHO_LANH_DAO_PHE_DUYET',
+                    CHO_CAP_SO: 'CHO_CAP_SO',
+                    DA_XU_LY: 'DA_XU_LY',
+                    DA_PHAT_HANH: 'DA_PHAT_HANH',
+                  }[lichSuXuLy.trangThaiTruoc ?? 'null']
+                }}
+              </td>
+              <td>
+                {{
+                  {
+                    null: '',
+                    CHO_VAO_SO: 'CHO_VAO_SO',
+                    CHO_XU_LY: 'CHO_XU_LY',
+                    DU_THAO: 'DU_THAO',
+                    CHO_LANH_DAO_PHE_DUYET: 'CHO_LANH_DAO_PHE_DUYET',
+                    CHO_CAP_SO: 'CHO_CAP_SO',
+                    DA_XU_LY: 'DA_XU_LY',
+                    DA_PHAT_HANH: 'DA_PHAT_HANH',
+                  }[lichSuXuLy.trangThaiSau ?? 'null']
+                }}
+              </td>
+              <td>{{ lichSuXuLy.ghiChu }}</td>
+              <td>{{ lichSuXuLy.thoiDiem | formatMediumDatetime }}</td>
+              <td>
+                @if (lichSuXuLy.vanBan) {
+                  <div>
+                    <a [routerLink]="['/van-ban', lichSuXuLy.vanBan.id, 'view']">{{ lichSuXuLy.vanBan.trichYeu }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                {{ lichSuXuLy.nguoiThucHien?.login }}
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/lich-su-xu-ly', lichSuXuLy.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline">Xem</span>
+                  </a>
+
+                  <a [routerLink]="['/lich-su-xu-ly', lichSuXuLy.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline">Sửa</span>
+                  </a>
+
+                  <button type="button" (click)="delete(lichSuXuLy)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline">Xóa</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (lichSuXuLies().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

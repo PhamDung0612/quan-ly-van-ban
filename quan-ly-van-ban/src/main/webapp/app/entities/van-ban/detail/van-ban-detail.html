@@ -1,0 +1,147 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (vanBan(); as vanBanRef) {
+      <div>
+        <h2 data-cy="vanBanDetailsHeading"><span>Chi tiết văn bản</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>Mã</span></dt>
+          <dd>
+            <span>{{ vanBanRef.id }}</span>
+          </dd>
+          <dt><span>Trích yếu</span></dt>
+          <dd>
+            <span>{{ vanBanRef.trichYeu }}</span>
+          </dd>
+          <dt><span>Số ký hiệu</span></dt>
+          <dd>
+            <span>{{ vanBanRef.soKyHieu }}</span>
+          </dd>
+          <dt><span>Số vào sổ</span></dt>
+          <dd>
+            <span>{{ vanBanRef.soVaoSo }}</span>
+          </dd>
+          <dt><span>Số đi</span></dt>
+          <dd>
+            <span>{{ vanBanRef.soDi }}</span>
+          </dd>
+          <dt><span>Loại văn bản</span></dt>
+          <dd>
+            <span>{{ { null: '', DEN: 'Văn bản đến', DI: 'Văn bản đi' }[vanBanRef.loai ?? 'null'] }}</span>
+          </dd>
+          <dt><span>Trạng thái</span></dt>
+          <dd>
+            <span>{{
+              {
+                null: '',
+                CHO_VAO_SO: 'Chờ vào sổ',
+                CHO_XU_LY: 'Chờ xử lý',
+                DU_THAO: 'Dự thảo',
+                CHO_LANH_DAO_PHE_DUYET: 'Chờ lãnh đạo phê duyệt',
+                CHO_CAP_SO: 'Chờ cấp số',
+                DA_XU_LY: 'Đã xử lý',
+                DA_PHAT_HANH: 'Đã phát hành',
+              }[vanBanRef.trangThai ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span>Cơ quan gửi</span></dt>
+          <dd>
+            <span>{{ vanBanRef.coQuanGui }}</span>
+          </dd>
+          <dt><span>Nơi nhận</span></dt>
+          <dd>
+            <span>{{ vanBanRef.noiNhan }}</span>
+          </dd>
+          <dt><span>Ngày đến</span></dt>
+          <dd>
+            <span>{{ vanBanRef.ngayDen | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Ngày phát hành</span></dt>
+          <dd>
+            <span>{{ vanBanRef.ngayPhatHanh | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Hạn xử lý</span></dt>
+          <dd>
+            <span>{{ vanBanRef.hanXuLy | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Ngày tạo</span></dt>
+          <dd>
+            <span>{{ vanBanRef.ngayTao | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span>Người tạo</span></dt>
+          <dd>
+            <span>{{ vanBanRef.nguoiTao?.login }}</span>
+          </dd>
+          <dt><span>Người phụ trách</span></dt>
+          <dd>
+            <span>{{ vanBanRef.nguoiPhuTrach?.login }}</span>
+          </dd>
+          <dt><span>Văn bản đến được trả lời</span></dt>
+          <dd>
+            @if (vanBan()!.vanBanDenDuocTraLoi) {
+              <div>
+                <a [routerLink]="['/van-ban', vanBan()!.vanBanDenDuocTraLoi?.id, 'view']">{{ vanBanRef.vanBanDenDuocTraLoi?.trichYeu }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        @if (thongBao()) {
+          <div class="alert alert-warning" role="alert">{{ thongBao() }}</div>
+        }
+
+        <section class="card border-warning mb-3" aria-labelledby="tieu-de-quy-trinh">
+          <div class="card-header bg-warning-subtle"><strong id="tieu-de-quy-trinh">Xử lý theo nghiệp vụ</strong></div>
+          <div class="card-body">
+            <label class="form-label" for="ghi-chu-xu-ly">Ghi chú xử lý</label>
+            <textarea id="ghi-chu-xu-ly" class="form-control mb-3" rows="2" [value]="ghiChu()" (input)="ghiChu.set($any($event.target).value)"></textarea>
+
+            @if (vanBanRef.trangThai === 'CHO_VAO_SO' && coVaiTro('ROLE_VAN_THU')) {
+              <label class="form-label" for="nguoi-phu-trach">Chọn chuyên viên nhận xử lý</label>
+              <select id="nguoi-phu-trach" class="form-select mb-3" (change)="nguoiPhuTrachId.set(+$any($event.target).value || null)">
+                <option value="">-- Chọn tài khoản chuyên viên --</option>
+                @for (nguoi of danhSachTaiKhoan(); track nguoi.id) {
+                  <option [value]="nguoi.id">{{ nguoi.login }} (mã {{ nguoi.id }})</option>
+                }
+              </select>
+              <button class="btn btn-warning" type="button" (click)="thucHien('VAO_SO')" [disabled]="dangXuLy() || !nguoiPhuTrachId()">Vào sổ và phân công</button>
+            }
+
+            @if ((vanBanRef.trangThai === 'CHO_XU_LY' || vanBanRef.trangThai === 'DU_THAO') && coVaiTro('ROLE_CHUYEN_VIEN')) {
+              <button class="btn btn-warning" type="button" (click)="thucHien('TRINH_DUYET')" [disabled]="dangXuLy()">Trình lãnh đạo phê duyệt</button>
+            }
+
+            @if (vanBanRef.trangThai === 'CHO_LANH_DAO_PHE_DUYET' && coVaiTro('ROLE_LANH_DAO')) {
+              <button class="btn btn-success me-2" type="button" (click)="thucHien('PHE_DUYET')" [disabled]="dangXuLy()">Phê duyệt</button>
+              <button class="btn btn-outline-danger" type="button" (click)="thucHien('TRA_LAI')" [disabled]="dangXuLy()">Trả lại chuyên viên</button>
+            }
+
+            @if (vanBanRef.trangThai === 'CHO_CAP_SO' && coVaiTro('ROLE_VAN_THU')) {
+              <button class="btn btn-warning" type="button" (click)="thucHien('CAP_SO')" [disabled]="dangXuLy()">Cấp số và phát hành</button>
+            }
+
+            @if (vanBanRef.trangThai !== 'CHO_VAO_SO' && vanBanRef.trangThai !== 'CHO_XU_LY' && vanBanRef.trangThai !== 'DU_THAO' && vanBanRef.trangThai !== 'CHO_LANH_DAO_PHE_DUYET' && vanBanRef.trangThai !== 'CHO_CAP_SO') {
+              <span class="text-muted">Văn bản hiện không có thao tác chờ xử lý.</span>
+            }
+          </div>
+        </section>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Quay lại</span>
+        </button>
+
+        @if (coVaiTro('ROLE_ADMIN')) {
+          <button type="button" [routerLink]="['/van-ban', vanBanRef.id, 'edit']" class="btn btn-primary">
+            <fa-icon icon="pencil-alt" />&nbsp;<span>Sửa</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

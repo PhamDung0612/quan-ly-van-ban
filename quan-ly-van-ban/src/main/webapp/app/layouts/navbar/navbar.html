@@ -1,0 +1,28 @@
+<nav data-cy="navbar" class="navbar navbar-expand-md app-navbar">
+  <div class="container-fluid">
+    <a class="navbar-brand logo" routerLink="/" (click)="collapseNavbar()">
+      <span class="logo-img"></span><span class="navbar-title">Quản lý văn bản</span>
+    </a>
+    <button class="navbar-toggler d-lg-none" type="button" aria-controls="navbarResponsive" [attr.aria-expanded]="!isNavbarCollapsed()" aria-label="Mở hoặc thu gọn thanh điều hướng" (click)="isNavbarCollapsed.update(value => !value)">
+      <fa-icon icon="bars" />
+    </button>
+    <div class="navbar-collapse collapse" id="navbarResponsive" [ngbCollapse]="isNavbarCollapsed()">
+      <ul class="navbar-nav ms-auto align-items-md-center">
+        <li class="nav-item"><a class="nav-link" routerLink="/" (click)="collapseNavbar()"><fa-icon icon="home" /> Trang chủ</a></li>
+        @if (account() !== null) {
+          <li class="nav-item"><a class="nav-link" routerLink="/van-ban" (click)="collapseNavbar()">Văn bản</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/lich-su-xu-ly" (click)="collapseNavbar()">Lịch sử xử lý</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/tep-dinh-kem" (click)="collapseNavbar()">Tệp đính kèm</a></li>
+          @if (account()?.authorities?.includes('ROLE_ADMIN')) {
+            <li class="nav-item"><a class="nav-link" routerLink="/user-management" (click)="collapseNavbar()">Quản lý người dùng</a></li>
+          }
+          <li class="nav-item"><a class="nav-link" routerLink="/account/settings" (click)="collapseNavbar()">Tài khoản</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/account/password" (click)="collapseNavbar()">Đổi mật khẩu</a></li>
+          <li class="nav-item"><button class="nav-link btn btn-link" type="button" (click)="logout()">Đăng xuất</button></li>
+        } @else {
+          <li class="nav-item"><a class="nav-link" routerLink="/login" (click)="collapseNavbar()">Đăng nhập</a></li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>

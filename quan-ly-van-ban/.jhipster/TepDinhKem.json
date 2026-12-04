@@ -1,0 +1,35 @@
+{
+  "annotations": {
+    "changelogDate": "20231208001957"
+  },
+  "applications": ["quanLyVanBan"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "tenTep",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "duongDan",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "1000"
+    }
+  ],
+  "name": "TepDinhKem",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "trichYeu",
+      "otherEntityName": "vanBan",
+      "relationshipName": "vanBan",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

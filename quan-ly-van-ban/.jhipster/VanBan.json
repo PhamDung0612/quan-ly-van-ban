@@ -1,0 +1,105 @@
+{
+  "annotations": {
+    "changelogDate": "20231208001757"
+  },
+  "applications": ["quanLyVanBan"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "trichYeu",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength"],
+      "fieldValidateRulesMaxlength": "500"
+    },
+    {
+      "fieldName": "soKyHieu",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "soVaoSo",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["min"],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "soDi",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["min"],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "loai",
+      "fieldType": "LoaiVanBan",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DEN,DI"
+    },
+    {
+      "fieldName": "trangThai",
+      "fieldType": "TrangThaiVanBan",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "CHO_VAO_SO,CHO_XU_LY,DU_THAO,CHO_LANH_DAO_PHE_DUYET,CHO_CAP_SO,DA_XU_LY,DA_PHAT_HANH"
+    },
+    {
+      "fieldName": "coQuanGui",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "noiNhan",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "500"
+    },
+    {
+      "fieldName": "ngayDen",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "ngayPhatHanh",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "hanXuLy",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "ngayTao",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "VanBan",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "nguoiTao",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "nguoiPhuTrach",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityField": "trichYeu",
+      "otherEntityName": "vanBan",
+      "relationshipName": "vanBanDenDuocTraLoi",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

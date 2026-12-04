@@ -1,0 +1,276 @@
+@import 'bootstrap-variables';
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+
+/* ==============================================================
+Bootstrap tweaks
+===============================================================*/
+
+body,
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 300;
+}
+
+/* Increase contrast of links to get 100% on Lighthouse Accessibility Audit. Override this color if you want to change the link color, or use a Bootswatch theme */
+a {
+  color: #533f03;
+  font-weight: bold;
+}
+
+/* override hover color for dropdown-item forced by bootstrap to all a:not([href]):not([tabindex]) elements in _reboot.scss */
+a:not([href]):not([tabindex]):hover.dropdown-item {
+  color: $dropdown-link-hover-color;
+}
+
+/* override .dropdown-item.active background-color on hover */
+.dropdown-item.active:hover {
+  background-color: mix($dropdown-link-hover-bg, $dropdown-link-active-bg, 50%);
+}
+
+a:hover {
+  color: #533f03;
+  /* make sure browsers use the pointer cursor for anchors, even with no href */
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  color: $dropdown-link-hover-color;
+}
+
+/* ==========================================================================
+Browser Upgrade Prompt
+========================================================================== */
+.browserupgrade {
+  margin: 0.2em 0;
+  background: #ccc;
+  color: #000;
+  padding: 0.2em 0;
+}
+
+/* ==========================================================================
+Generic styles
+========================================================================== */
+
+/* Error highlight on input fields */
+.ng-valid[required],
+.ng-valid.required {
+  border-left: 5px solid green;
+}
+
+.ng-invalid:not(form) {
+  border-left: 5px solid red;
+}
+
+/* other generic styles */
+
+.jh-card {
+  padding: 1.5%;
+  margin-top: 20px;
+  border: none;
+}
+
+.error {
+  color: white;
+  background-color: red;
+}
+
+.pad {
+  padding: 10px;
+}
+
+.w-40 {
+  width: 40% !important;
+}
+
+.w-60 {
+  width: 60% !important;
+}
+
+.break {
+  white-space: normal;
+  word-break: break-all;
+}
+
+.form-control {
+  background-color: #fff;
+}
+
+.readonly {
+  background-color: #eee;
+  opacity: 1;
+}
+
+.footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.hand,
+[jhisortby] {
+  cursor: pointer;
+}
+
+/* ==========================================================================
+Custom alerts for notification
+========================================================================== */
+.alerts {
+  .alert {
+    text-overflow: ellipsis;
+    pre {
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      padding: 0;
+      margin: 0;
+    }
+    .popover pre {
+      font-size: 10px;
+    }
+  }
+  .jhi-toast {
+    position: fixed;
+    width: 100%;
+    &.left {
+      left: 5px;
+    }
+    &.right {
+      right: 5px;
+    }
+    &.top {
+      top: 55px;
+    }
+    &.bottom {
+      bottom: 55px;
+    }
+  }
+}
+
+@media screen and (min-width: 480px) {
+  .alerts .jhi-toast {
+    width: 50%;
+  }
+}
+
+/* ==========================================================================
+entity list page css
+========================================================================== */
+
+.table-entities thead th .d-flex > * {
+  margin: auto 0;
+}
+
+/* ==========================================================================
+entity detail page css
+========================================================================== */
+.row-md.jh-entity-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  line-height: 1.5;
+}
+
+@media screen and (min-width: 768px) {
+  .row-md.jh-entity-details > {
+    dt {
+      float: left;
+      overflow: hidden;
+      clear: left;
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0.5em 0;
+    }
+    dd {
+      border-bottom: 1px solid #eee;
+      padding: 0.5em 0;
+      margin-left: 0;
+    }
+  }
+}
+
+/* ==========================================================================
+ui bootstrap tweaks
+========================================================================== */
+.nav,
+.pagination,
+.carousel,
+.panel-title a {
+  cursor: pointer;
+}
+
+.thread-dump-modal-lock {
+  max-width: 450px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-menu {
+  padding-left: 0;
+}
+
+/* ==========================================================================
+angular-cli removes postcss-rtl processed inline css, processed rules must be added here instead
+========================================================================== */
+/* page-ribbon.scss */
+.ribbon {
+  left: -3.5em;
+  -moz-transform: rotate(-45deg);
+  -ms-transform: rotate(-45deg);
+  -o-transform: rotate(-45deg);
+  -webkit-transform: rotate(-45deg);
+  transform: rotate(-45deg);
+}
+
+/* navbar.scss */
+.navbar {
+  ul.navbar-nav {
+    .nav-item {
+      margin-left: 0.5em;
+    }
+  }
+}
+/* jhipster-needle-scss-add-main JHipster will add new css style */
+
+/* Electronic document workspace theme */
+:root {
+  --app-orange: #f7941d;
+  --app-orange-dark: #8c4f00;
+  --app-orange-soft: #fff3e0;
+  --app-canvas: #f3f4f6;
+  --app-border: #e5e7eb;
+  --app-ink: #191c1e;
+  --app-muted: #667085;
+}
+
+body { background: var(--app-canvas); color: var(--app-ink); font-family: Inter, 'Segoe UI', sans-serif; }
+a { color: var(--app-orange-dark); }
+a:hover { color: #6b3b00; }
+.container-fluid { padding-right: clamp(12px, 2vw, 28px); padding-left: clamp(12px, 2vw, 28px); }
+.jh-card { min-height: calc(100vh - 145px); margin-top: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.app-navbar { min-height: 62px; padding: 0.35rem clamp(12px, 2vw, 28px); border-bottom: 1px solid var(--app-border); background: #fff; box-shadow: 0 2px 8px #20242a08; }
+.app-navbar .navbar-brand { color: var(--app-orange-dark); font-weight: 750; }
+.app-navbar .navbar-title { color: var(--app-ink); }
+.app-navbar .navbar-version { color: #8a8f98; }
+.app-navbar .nav-link { color: #475467; font-weight: 600; }
+.app-navbar .nav-link:hover, .app-navbar .nav-item.active > .nav-link { color: var(--app-orange-dark); }
+.app-navbar .nav-item.active > .nav-link { border-bottom: 2px solid var(--app-orange); }
+.app-navbar .navbar-toggler { border-color: var(--app-border); color: var(--app-ink); }
+.app-navbar .dropdown-menu { border: 1px solid var(--app-border); border-radius: 9px; box-shadow: 0 8px 24px #1c243014; }
+.app-navbar .dropdown-item.active, .app-navbar .dropdown-item:active { background: var(--app-orange-soft); color: var(--app-orange-dark); }
+.btn-primary, .btn-info { border-color: var(--app-orange); background: var(--app-orange); color: #fff; }
+.btn-primary:hover, .btn-info:hover { border-color: #df7e08; background: #df7e08; color: #fff; }
+.btn-outline-primary { border-color: var(--app-orange); color: var(--app-orange-dark); }
+.btn-outline-primary:hover { border-color: var(--app-orange); background: var(--app-orange-soft); color: var(--app-orange-dark); }
+.form-control:focus, .form-select:focus { border-color: #f7b460; box-shadow: 0 0 0 .2rem #f7941d28; }
+.table-entities { overflow: auto; border: 1px solid var(--app-border); border-radius: 10px; background: #fff; }
+.table-entities table { margin: 0; }
+.table-entities thead th { position: sticky; top: 0; z-index: 1; border-color: #e88714; background: var(--app-orange); color: #fff; font-size: 12px; white-space: nowrap; }
+.table-entities tbody td { border-color: #eceef1; color: #344054; font-size: 13px; vertical-align: middle; }
+.table-entities tbody tr:hover > * { background: #fff8ee; }
+.card, .list-group-item { border-color: var(--app-border); }
+.pagination { --bs-pagination-color: var(--app-orange-dark); --bs-pagination-hover-color: var(--app-orange-dark); --bs-pagination-focus-box-shadow: 0 0 0 .2rem #f7941d28; --bs-pagination-active-bg: var(--app-orange); --bs-pagination-active-border-color: var(--app-orange); }
+.footer { border-color: var(--app-border); color: var(--app-muted); }

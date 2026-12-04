@@ -1,28 +1,78 @@
-<nav data-cy="navbar" class="navbar navbar-expand-md app-navbar">
-  <div class="container-fluid">
-    <a class="navbar-brand logo" routerLink="/" (click)="collapseNavbar()">
-      <span class="logo-img"></span><span class="navbar-title">Quản lý văn bản</span>
-    </a>
-    <button class="navbar-toggler d-lg-none" type="button" aria-controls="navbarResponsive" [attr.aria-expanded]="!isNavbarCollapsed()" aria-label="Mở hoặc thu gọn thanh điều hướng" (click)="isNavbarCollapsed.update(value => !value)">
-      <fa-icon icon="bars" />
-    </button>
-    <div class="navbar-collapse collapse" id="navbarResponsive" [ngbCollapse]="isNavbarCollapsed()">
-      <ul class="navbar-nav ms-auto align-items-md-center">
-        <li class="nav-item"><a class="nav-link" routerLink="/" (click)="collapseNavbar()"><fa-icon icon="home" /> Trang chủ</a></li>
-        @if (account() !== null) {
-          <li class="nav-item"><a class="nav-link" routerLink="/van-ban" (click)="collapseNavbar()">Văn bản</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/lich-su-xu-ly" (click)="collapseNavbar()">Lịch sử xử lý</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/tep-dinh-kem" (click)="collapseNavbar()">Tệp đính kèm</a></li>
-          @if (account()?.authorities?.includes('ROLE_ADMIN')) {
-            <li class="nav-item"><a class="nav-link" routerLink="/user-management" (click)="collapseNavbar()">Quản lý người dùng</a></li>
+@if (drawerOpen()) {
+  <button class="drawer-overlay" aria-label="Đóng điều hướng" (click)="collapseNavbar()"></button>
+}
+<aside id="document-navigation" class="side" [class.open]="drawerOpen()">
+  <a class="brand" routerLink="/" (click)="collapseNavbar()">
+    <span class="emblem"><fa-icon [icon]="icons.faLandmark" /></span>
+    <span><strong>Quản lý văn bản</strong><small>Hệ thống điện tử</small></span>
+  </a>
+  <nav aria-label="Danh mục văn bản">
+    @for (group of documentMenus; track group.type; let i = $index) {
+      <section>
+        <button class="group" type="button" [attr.aria-expanded]="!folded()[group.type]" (click)="toggleGroup(group.type)">
+          <fa-icon [icon]="icons.faChevronDown" [class.closed]="folded()[group.type]" />
+          <span>{{ group.label }}</span>
+          @if (counts[i].hasValue()) {
+            <b>{{ counts[i].value() }}</b>
           }
-          <li class="nav-item"><a class="nav-link" routerLink="/account/settings" (click)="collapseNavbar()">Tài khoản</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/account/password" (click)="collapseNavbar()">Đổi mật khẩu</a></li>
-          <li class="nav-item"><button class="nav-link btn btn-link" type="button" (click)="logout()">Đăng xuất</button></li>
-        } @else {
-          <li class="nav-item"><a class="nav-link" routerLink="/login" (click)="collapseNavbar()">Đăng nhập</a></li>
+        </button>
+        @if (!folded()[group.type]) {
+          @for (item of group.items; track item.label) {
+            <a
+              routerLink="/van-ban"
+              [queryParams]="item.queryParams"
+              class="folder"
+              [class.active]="active() === item"
+              [attr.aria-current]="active() === item ? 'page' : null"
+              (click)="collapseNavbar()"
+            >
+              <fa-icon [icon]="item.icon" /> {{ item.label }}
+            </a>
+          }
         }
-      </ul>
+      </section>
+    }
+  </nav>
+</aside>
+<header class="topbar" data-cy="navbar">
+  <button
+    class="mobile-toggle"
+    (click)="drawerOpen.set(!drawerOpen())"
+    aria-label="Danh mục văn bản"
+    aria-controls="document-navigation"
+    [attr.aria-expanded]="drawerOpen()"
+  >
+    <fa-icon [icon]="drawerOpen() ? icons.faXmark : icons.faBars" />
+  </button>
+  <strong class="system-title">Hệ thống quản lý văn bản điện tử</strong>
+  @if (account(); as user) {
+    <div class="tools">
+      <a routerLink="/lich-su-xu-ly" title="Lịch sử xử lý" aria-label="Lịch sử xử lý"><fa-icon [icon]="icons.faClockRotateLeft" /></a>
+      <a routerLink="/tep-dinh-kem" title="Tệp đính kèm" aria-label="Tệp đính kèm"><fa-icon [icon]="icons.faPaperclip" /></a>
     </div>
-  </div>
-</nav>
+    <div ngbDropdown placement="bottom-end" class="user-menu">
+      <button ngbDropdownToggle class="profile" aria-label="Menu tài khoản">
+        @if (user.imageUrl) {
+          <img [src]="user.imageUrl" alt="" />
+        } @else {
+          <span class="avatar">{{ displayName().charAt(0).toUpperCase() }}</span>
+        }
+        <span class="profile-name"
+          ><strong>{{ displayName() }}</strong
+          ><small>{{ user.login }}</small></span
+        >
+      </button>
+      <div ngbDropdownMenu class="dropdown-menu">
+        <a class="dropdown-item" routerLink="/van-ban">Tất cả văn bản</a>
+        <a class="dropdown-item" routerLink="/account/settings">Tài khoản</a>
+        <a class="dropdown-item" routerLink="/account/password">Đổi mật khẩu</a>
+        @if (user.authorities.includes('ROLE_ADMIN')) {
+          <a class="dropdown-item" routerLink="/user-management">Quản lý người dùng</a>
+        }
+        <button class="dropdown-item" (click)="logout()">Đăng xuất</button>
+      </div>
+    </div>
+  } @else {
+    <a class="signin" routerLink="/login">Đăng nhập</a>
+  }
+</header>

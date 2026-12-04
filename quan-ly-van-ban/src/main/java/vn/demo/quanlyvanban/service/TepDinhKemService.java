@@ -76,6 +76,11 @@ public class TepDinhKemService {
             .map(tepDinhKemMapper::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public Page<TepDinhKemDTO> findByVanBanId(Long vanBanId, Pageable pageable) {
+        return tepDinhKemRepository.findByVanBanId(vanBanId, pageable).map(tepDinhKemMapper::toDto);
+    }
+
     /**
      * Get all the tepDinhKems.
      *

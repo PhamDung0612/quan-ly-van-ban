@@ -78,6 +78,14 @@ public class VanBanQueryService extends QueryService<VanBan> {
             return null;
         });
         if (criteria != null) {
+            if (criteria.getKeyword() != null) {
+                specification = specification.and(Specification.anyOf(
+                    buildStringSpecification(criteria.getKeyword(), VanBan_.trichYeu),
+                    buildStringSpecification(criteria.getKeyword(), VanBan_.soKyHieu),
+                    buildStringSpecification(criteria.getKeyword(), VanBan_.coQuanGui),
+                    buildStringSpecification(criteria.getKeyword(), VanBan_.noiNhan)
+                ));
+            }
             // This has to be called first, because the distinct method returns null
             specification = specification.and(
                 Specification.allOf(

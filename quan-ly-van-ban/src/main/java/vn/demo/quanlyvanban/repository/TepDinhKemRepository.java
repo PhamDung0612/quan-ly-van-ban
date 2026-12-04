@@ -14,6 +14,9 @@ import vn.demo.quanlyvanban.domain.TepDinhKem;
  */
 @Repository
 public interface TepDinhKemRepository extends JpaRepository<TepDinhKem, Long> {
+    @EntityGraph(attributePaths = "vanBan")
+    Page<TepDinhKem> findByVanBanId(Long vanBanId, Pageable pageable);
+
     default Optional<TepDinhKem> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);
     }

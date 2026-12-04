@@ -1,20 +1,17 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 
 import { userRouteAccessService } from 'app/core/auth';
 import { Authority } from 'app/shared/jhipster/constants';
 
+import { documentGroups } from './entities/van-ban/document-folders';
 import { errorRoute } from './layouts/error/error.route';
 
 const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./home/home'),
-    title: 'Quản lý văn bản',
-  },
-  {
-    path: '',
-    loadComponent: () => import('./layouts/navbar/navbar'),
-    outlet: 'navbar',
+    pathMatch: 'full',
+    redirectTo: () => inject(Router).createUrlTree(['/van-ban'], { queryParams: documentGroups[0].items[0].queryParams }),
   },
   {
     path: 'admin',

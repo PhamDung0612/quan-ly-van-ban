@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { Router, TitleStrategy } from '@angular/router';
+import { provideRouter, Router, TitleStrategy } from '@angular/router';
 
 import { of } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { AppPageTitleStrategy } from 'app/app-page-title-strategy';
 import { AccountService } from 'app/core/auth';
 
 import Main from './main';
+import { ProfileService } from '../profiles/profile.service';
 
 describe('Main', () => {
   let comp: Main;
@@ -22,13 +23,16 @@ describe('Main', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         Title,
         {
           provide: AccountService,
           useValue: {
+            account: signal(null),
             identity: vi.fn(() => of(null)),
           },
         },
+        { provide: ProfileService, useValue: { getProfileInfo: () => of({}) } },
         { provide: TitleStrategy, useClass: AppPageTitleStrategy },
       ],
     });

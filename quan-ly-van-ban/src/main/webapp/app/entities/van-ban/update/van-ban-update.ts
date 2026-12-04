@@ -48,6 +48,12 @@ export class VanBanUpdate implements OnInit {
       this.vanBan = vanBan;
       if (vanBan) {
         this.updateForm(vanBan);
+      } else {
+        const params = this.activatedRoute.snapshot.queryParamMap;
+        const type = params?.get('loai') as LoaiVanBan;
+        const status = params?.get('trangThai') as TrangThaiVanBan;
+        if (Object.values(LoaiVanBan).includes(type)) this.editForm.controls.loai.setValue(type);
+        if (Object.values(TrangThaiVanBan).includes(status)) this.editForm.controls.trangThai.setValue(status);
       }
 
       this.loadRelationshipsOptions();

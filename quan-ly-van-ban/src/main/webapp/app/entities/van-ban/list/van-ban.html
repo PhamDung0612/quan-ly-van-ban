@@ -1,224 +1,242 @@
-<div>
-  <h2 id="page-heading" data-cy="VanBanHeading">
-    <span>Danh sách văn bản</span>
-
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span>Tải lại danh sách</span>
-      </button>
-
-      <button
+<div class="crumbs">
+  <a routerLink="/van-ban">{{ folder()?.group?.label ?? 'Quản lý văn bản' }}</a
+  ><fa-icon [icon]="icons.faChevronRight" /><span>{{ title() }}</span>
+</div>
+<div class="page-title">
+  <h1 id="page-heading" data-cy="VanBanHeading">{{ title() }}</h1>
+  <div class="actions">
+    @if (bulkAction(); as action) {
+      <button class="primary" (click)="processSelection()" [disabled]="!selected().size || busy()">{{ action.label }}</button>
+    } @else {
+      <a
+        class="primary"
+        routerLink="/van-ban/new"
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-van-ban"
-        [routerLink]="['/van-ban/new']"
+        [queryParams]="{ loai: folder()?.item?.queryParams?.['filter[loai.equals]'], trangThai: status() }"
       >
         <fa-icon icon="plus" />
-        <span>Thêm văn bản</span>
+        {{ status() === 'DU_THAO' ? 'Thêm mới dự thảo' : status() === 'CHO_XU_LY' && !isOutgoing() ? 'Tiếp nhận văn bản' : 'Thêm văn bản' }}
+      </a>
+    }
+  </div>
+</div>
+<jhi-alert-error /><jhi-alert />
+@if (notice()) {
+  <p role="status" class="notice">{{ notice() }}</p>
+}
+<form class="panel search-panel" (ngSubmit)="search()">
+  <div class="search-row">
+    <button class="reset" type="button" (click)="search(true)"><fa-icon [icon]="icons.faRotateLeft" /> Mặc định</button>
+    <label class="keyword"
+      ><fa-icon [icon]="icons.faSearch" /><input
+        name="keyword"
+        aria-label="Từ khóa tìm kiếm"
+        [(ngModel)]="keyword"
+        type="search"
+        placeholder="Nhập từ khóa, số ký hiệu, trích yếu hoặc đơn vị ban hành"
+    /></label>
+    <button class="primary" type="submit"><fa-icon [icon]="icons.faSearch" /> Tìm kiếm</button>
+  </div>
+  <div class="field-row">
+    <label
+      ><span>Trích yếu</span><input type="search" name="subject" [(ngModel)]="subject" placeholder="Nhập nội dung trích yếu..."
+    /></label>
+    <label
+      ><span>Số ký hiệu</span><input type="search" name="reference" [(ngModel)]="reference" placeholder="Nhập số ký hiệu văn bản..."
+    /></label>
+  </div>
+</form>
+<section class="panel results" aria-label="Kết quả tìm kiếm" [attr.aria-busy]="isLoading()">
+  <div class="result-head">
+    <strong aria-live="polite"
+      >Tìm thấy <b>{{ totalItems() }}</b> kết quả</strong
+    >
+    <div class="chips">
+      @if (selected().size) {
+        <button type="button" class="export" (click)="exportSelection()">
+          <fa-icon [icon]="icons.faDownload" /> Xuất CSV ({{ selected().size }})
+        </button>
+      }
+      @for (label of deadlines; track label) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="quick() === label"
+          [attr.aria-pressed]="quick() === label"
+          [title]="label === 'Sắp đến hạn' ? 'Hạn xử lý trong 7 ngày tới' : label"
+          (click)="setDeadline(label)"
+        >
+          {{ label }}
+        </button>
+      }
+      <button
+        type="button"
+        class="refresh"
+        (click)="load()"
+        [disabled]="isLoading()"
+        title="Tải lại danh sách"
+        aria-label="Tải lại danh sách"
+      >
+        <fa-icon icon="sync" />
       </button>
     </div>
-  </h2>
-
-  <jhi-alert-error />
-
-  <jhi-alert />
-
-  <jhi-filter [filters]="filters" />
-
-  @if (vanBans().length === 0) {
-    <div class="alert alert-warning" id="no-result">
-      <span>Chưa có văn bản nào</span>
-    </div>
-  } @else {
-    <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
-        <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span>Mã</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
+  </div>
+  <div class="table-scroll" id="entities">
+    <table aria-labelledby="page-heading">
+      <thead>
+        <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+          <th class="check">
+            <input
+              #all
+              type="checkbox"
+              aria-label="Chọn tất cả trên trang"
+              [checked]="vanBans().length > 0 && selected().size === vanBans().length"
+              [indeterminate]="selected().size > 0 && selected().size < vanBans().length"
+              [disabled]="busy() || !vanBans().length"
+              (change)="selectPage(all.checked)"
+            />
+          </th>
+          <th class="file">Tệp</th>
+          <th class="subject" jhiSortBy="trichYeu">
+            <button>Trích yếu <fa-icon class="sort" icon="sort" /></button>
+          </th>
+          <th jhiSortBy="soKyHieu">
+            <button>Số ký hiệu <fa-icon class="sort" icon="sort" /></button>
+          </th>
+          @if (status() !== 'DU_THAO') {
+            <th jhiSortBy="coQuanGui">
+              <button>{{ isOutgoing() ? 'Đơn vị soạn thảo' : 'Đơn vị ban hành' }} <fa-icon class="sort" icon="sort" /></button>
             </th>
-            <th scope="col" jhiSortBy="trichYeu">
-              <div class="d-flex">
-                <span>Trích yếu</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="soKyHieu">
-              <div class="d-flex">
-                <span>Số ký hiệu</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="soVaoSo">
-              <div class="d-flex">
-                <span>Số vào sổ</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="soDi">
-              <div class="d-flex">
-                <span>Số đi</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="loai">
-              <div class="d-flex">
-                <span>Loại văn bản</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="trangThai">
-              <div class="d-flex">
-                <span>Trạng thái</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="coQuanGui">
-              <div class="d-flex">
-                <span>Cơ quan gửi</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="noiNhan">
-              <div class="d-flex">
-                <span>Nơi nhận</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="ngayDen">
-              <div class="d-flex">
-                <span>Ngày đến</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="ngayPhatHanh">
-              <div class="d-flex">
-                <span>Ngày phát hành</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="hanXuLy">
-              <div class="d-flex">
-                <span>Hạn xử lý</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="ngayTao">
-              <div class="d-flex">
-                <span>Ngày tạo</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="nguoiTao.login">
-              <div class="d-flex">
-                <span>Người tạo</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="nguoiPhuTrach.login">
-              <div class="d-flex">
-                <span>Người phụ trách</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="vanBanDenDuocTraLoi.trichYeu">
-              <div class="d-flex">
-                <span>Văn bản đến được trả lời</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (vanBan of vanBans(); track trackId(vanBan)) {
-            <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/van-ban', vanBan.id, 'view']">{{ vanBan.id }}</a>
-              </td>
-              <td>{{ vanBan.trichYeu }}</td>
-              <td>{{ vanBan.soKyHieu }}</td>
-              <td>{{ vanBan.soVaoSo }}</td>
-              <td>{{ vanBan.soDi }}</td>
-              <td>{{ { null: '', DEN: 'DEN', DI: 'DI' }[vanBan.loai ?? 'null'] }}</td>
-              <td>
-                {{
-                  {
-                    null: '',
-                    CHO_VAO_SO: 'CHO_VAO_SO',
-                    CHO_XU_LY: 'CHO_XU_LY',
-                    DU_THAO: 'DU_THAO',
-                    CHO_LANH_DAO_PHE_DUYET: 'CHO_LANH_DAO_PHE_DUYET',
-                    CHO_CAP_SO: 'CHO_CAP_SO',
-                    DA_XU_LY: 'DA_XU_LY',
-                    DA_PHAT_HANH: 'DA_PHAT_HANH',
-                  }[vanBan.trangThai ?? 'null']
-                }}
-              </td>
-              <td>{{ vanBan.coQuanGui }}</td>
-              <td>{{ vanBan.noiNhan }}</td>
-              <td>{{ vanBan.ngayDen | formatMediumDate }}</td>
-              <td>{{ vanBan.ngayPhatHanh | formatMediumDate }}</td>
-              <td>{{ vanBan.hanXuLy | formatMediumDate }}</td>
-              <td>{{ vanBan.ngayTao | formatMediumDatetime }}</td>
-              <td>
-                {{ vanBan.nguoiTao?.login }}
-              </td>
-              <td>
-                {{ vanBan.nguoiPhuTrach?.login }}
-              </td>
-              <td>
-                @if (vanBan.vanBanDenDuocTraLoi) {
-                  <div>
-                    <a [routerLink]="['/van-ban', vanBan.vanBanDenDuocTraLoi.id, 'view']">{{ vanBan.vanBanDenDuocTraLoi.trichYeu }}</a>
-                  </div>
-                }
-              </td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <a [routerLink]="['/van-ban', vanBan.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline">Xem</span>
-                  </a>
-
-                  <a [routerLink]="['/van-ban', vanBan.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline">Sửa</span>
-                  </a>
-
-                  <button type="button" (click)="delete(vanBan)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline">Xóa</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
           }
-        </tbody>
-      </table>
+          @if (status() === 'DU_THAO' || status() === 'CHO_LANH_DAO_PHE_DUYET' || status() === 'CHO_CAP_SO') {
+            <th jhiSortBy="nguoiTao.login">
+              <button>{{ status() === 'DU_THAO' ? 'Người tạo' : 'Người trình' }} <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          }
+          @if (status() === 'CHO_XU_LY' || status() === 'DA_XU_LY' || status() === 'CHO_LANH_DAO_PHE_DUYET') {
+            <th jhiSortBy="nguoiPhuTrach.login">
+              <button>Người phụ trách <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          }
+          @if (status() === 'DU_THAO' || status() === 'CHO_CAP_SO' || status() === 'CHO_LANH_DAO_PHE_DUYET') {
+            <th jhiSortBy="ngayTao">
+              <button>Ngày tạo <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          } @else if (isOutgoing()) {
+            <th jhiSortBy="ngayPhatHanh">
+              <button>Ngày phát hành <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          } @else {
+            <th jhiSortBy="ngayDen">
+              <button>Ngày đến <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          }
+          @if (status() === 'CHO_VAO_SO' || status() === 'CHO_XU_LY' || !status()) {
+            <th jhiSortBy="hanXuLy">
+              <button>Hạn xử lý <fa-icon class="sort" icon="sort" /></button>
+            </th>
+          }
+          <th jhiSortBy="trangThai">
+            <button>Trạng thái <fa-icon class="sort" icon="sort" /></button>
+          </th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of vanBans(); track doc.id) {
+          <tr data-cy="entityTable" [class.selected]="selected().has(doc.id)">
+            <td class="check">
+              <input
+                #pick
+                type="checkbox"
+                [attr.aria-label]="'Chọn ' + doc.trichYeu"
+                [checked]="selected().has(doc.id)"
+                [disabled]="busy()"
+                (change)="select(doc.id, pick.checked)"
+              />
+            </td>
+            <td class="file">
+              <a
+                routerLink="/tep-dinh-kem"
+                [queryParams]="{ vanBanId: doc.id }"
+                title="Tra cứu tệp đính kèm"
+                aria-label="Tra cứu tệp đính kèm"
+                ><fa-icon [icon]="icons.faPaperclip"
+              /></a>
+            </td>
+            <td class="subject">
+              <a [routerLink]="['/van-ban', doc.id, 'view']">{{ doc.trichYeu || 'Văn bản ' + doc.id }}</a>
+            </td>
+            <td>{{ doc.soKyHieu || '—' }}</td>
+            @if (status() !== 'DU_THAO') {
+              <td>{{ doc.coQuanGui || '—' }}</td>
+            }
+            @if (status() === 'DU_THAO' || status() === 'CHO_LANH_DAO_PHE_DUYET' || status() === 'CHO_CAP_SO') {
+              <td>{{ doc.nguoiTao?.login || '—' }}</td>
+            }
+            @if (status() === 'CHO_XU_LY' || status() === 'DA_XU_LY' || status() === 'CHO_LANH_DAO_PHE_DUYET') {
+              <td>{{ doc.nguoiPhuTrach?.login || '—' }}</td>
+            }
+            @if (status() === 'DU_THAO' || status() === 'CHO_CAP_SO' || status() === 'CHO_LANH_DAO_PHE_DUYET') {
+              <td>{{ doc.ngayTao?.format('DD/MM/YYYY') || '—' }}</td>
+            } @else if (isOutgoing()) {
+              <td>{{ doc.ngayPhatHanh?.format('DD/MM/YYYY') || '—' }}</td>
+            } @else {
+              <td>{{ doc.ngayDen?.format('DD/MM/YYYY') || '—' }}</td>
+            }
+            @if (status() === 'CHO_VAO_SO' || status() === 'CHO_XU_LY' || !status()) {
+              <td>{{ doc.hanXuLy?.format('DD/MM/YYYY') || '—' }}</td>
+            }
+            <td>
+              <span class="badge-status" [attr.data-status]="doc.trangThai">{{ doc.trangThai ? labels[doc.trangThai] : '—' }}</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <a [routerLink]="['/van-ban', doc.id, 'view']" data-cy="entityDetailsButton" title="Xem và xử lý" aria-label="Xem và xử lý"
+                  ><fa-icon icon="eye"
+                /></a>
+                <a [routerLink]="['/van-ban', doc.id, 'edit']" data-cy="entityEditButton" title="Sửa văn bản" aria-label="Sửa văn bản"
+                  ><fa-icon icon="pencil-alt"
+                /></a>
+                <button (click)="delete(doc)" data-cy="entityDeleteButton" title="Xóa văn bản" aria-label="Xóa văn bản">
+                  <fa-icon icon="times" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (vanBans().length === 0) {
+    <div class="empty" id="no-result" role="status">
+      <fa-icon [icon]="icons.faInbox" />
+      {{ isLoading() ? 'Đang tải văn bản…' : hasError() ? 'Không tải được danh sách văn bản.' : 'Chưa có văn bản phù hợp' }}
     </div>
   }
-  @if (vanBans().length > 0) {
+  <footer class="pages">
     <div>
-      <div class="d-flex justify-content-center">
-        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
-      </div>
-
-      <div class="d-flex justify-content-center">
-        <ngb-pagination
-          [collectionSize]="totalItems()"
-          [page]="page()"
-          [pageSize]="itemsPerPage()"
-          [maxSize]="5"
-          [rotate]="true"
-          [boundaryLinks]="true"
-          (pageChange)="navigateToPage($event)"
-        />
-      </div>
+      Hiển thị {{ vanBans().length ? (page() - 1) * itemsPerPage() + 1 : 0 }}–{{
+        vanBans().length ? (page() - 1) * itemsPerPage() + vanBans().length : 0
+      }}
+      trên tổng số <b>{{ totalItems() }}</b> văn bản
+      <select
+        aria-label="Số văn bản mỗi trang"
+        [value]="itemsPerPage()"
+        (change)="itemsPerPage.set(+$any($event.target).value); navigateToPage(1)"
+      >
+        <option value="10">10 / trang</option>
+        <option value="20">20 / trang</option>
+        <option value="50">50 / trang</option>
+      </select>
     </div>
-  }
-</div>
+    <ngb-pagination
+      [collectionSize]="totalItems()"
+      [page]="page()"
+      [pageSize]="itemsPerPage()"
+      [maxSize]="5"
+      (pageChange)="navigateToPage($event)"
+    />
+  </footer>
+</section>

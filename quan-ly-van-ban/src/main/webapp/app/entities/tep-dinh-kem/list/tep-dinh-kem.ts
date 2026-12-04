@@ -112,6 +112,8 @@ export class TepDinhKem {
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
     };
+    const vanBanId = this.activatedRouteState().queryParamMap.get('vanBanId');
+    if (vanBanId) queryObject.vanBanId = vanBanId;
     this.tepDinhKemService.tepDinhKemsParams.set(queryObject);
   }
 
@@ -125,6 +127,7 @@ export class TepDinhKem {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+      queryParamsHandling: 'merge',
     });
   }
 }

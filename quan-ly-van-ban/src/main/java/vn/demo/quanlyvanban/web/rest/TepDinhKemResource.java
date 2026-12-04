@@ -145,11 +145,14 @@ public class TepDinhKemResource {
     @GetMapping("")
     public ResponseEntity<List<TepDinhKemDTO>> getAllTepDinhKems(
         @org.springdoc.core.annotations.ParameterObject Pageable pageable,
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
+        @RequestParam(name = "vanBanId", required = false) Long vanBanId
     ) {
         LOG.debug("REST request to get a page of TepDinhKems");
         Page<TepDinhKemDTO> page;
-        if (eagerload) {
+        if (vanBanId != null) {
+            page = tepDinhKemService.findByVanBanId(vanBanId, pageable);
+        } else if (eagerload) {
             page = tepDinhKemService.findAllWithEagerRelationships(pageable);
         } else {
             page = tepDinhKemService.findAll(pageable);

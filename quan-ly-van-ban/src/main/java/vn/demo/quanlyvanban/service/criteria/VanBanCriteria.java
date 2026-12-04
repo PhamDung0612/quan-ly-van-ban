@@ -62,6 +62,8 @@ public class VanBanCriteria implements Serializable, Criteria {
 
     private LongFilter id;
 
+    private StringFilter keyword;
+
     private StringFilter trichYeu;
 
     private StringFilter soKyHieu;
@@ -98,6 +100,7 @@ public class VanBanCriteria implements Serializable, Criteria {
 
     public VanBanCriteria(VanBanCriteria other) {
         this.id = other.optionalId().map(LongFilter::copy).orElse(null);
+        this.keyword = other.keyword == null ? null : other.keyword.copy();
         this.trichYeu = other.optionalTrichYeu().map(StringFilter::copy).orElse(null);
         this.soKyHieu = other.optionalSoKyHieu().map(StringFilter::copy).orElse(null);
         this.soVaoSo = other.optionalSoVaoSo().map(IntegerFilter::copy).orElse(null);
@@ -425,6 +428,19 @@ public class VanBanCriteria implements Serializable, Criteria {
         this.vanBanDenDuocTraLoiId = vanBanDenDuocTraLoiId;
     }
 
+    public StringFilter getKeyword() {
+        return keyword;
+    }
+
+    public StringFilter keyword() {
+        if (keyword == null) keyword = new StringFilter();
+        return keyword;
+    }
+
+    public void setKeyword(StringFilter keyword) {
+        this.keyword = keyword;
+    }
+
     public Boolean getDistinct() {
         return distinct;
     }
@@ -455,6 +471,7 @@ public class VanBanCriteria implements Serializable, Criteria {
         final VanBanCriteria that = (VanBanCriteria) o;
         return (
             Objects.equals(id, that.id) &&
+            Objects.equals(keyword, that.keyword) &&
             Objects.equals(trichYeu, that.trichYeu) &&
             Objects.equals(soKyHieu, that.soKyHieu) &&
             Objects.equals(soVaoSo, that.soVaoSo) &&
@@ -478,6 +495,7 @@ public class VanBanCriteria implements Serializable, Criteria {
     public int hashCode() {
         return Objects.hash(
             id,
+            keyword,
             trichYeu,
             soKyHieu,
             soVaoSo,

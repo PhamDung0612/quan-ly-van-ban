@@ -1,3 +1,4 @@
+@use 'document-list';
 @import 'bootstrap-variables';
 @import 'bootstrap/scss/functions';
 @import 'bootstrap/scss/variables';
@@ -274,3 +275,16 @@ a:hover { color: #6b3b00; }
 .card, .list-group-item { border-color: var(--app-border); }
 .pagination { --bs-pagination-color: var(--app-orange-dark); --bs-pagination-hover-color: var(--app-orange-dark); --bs-pagination-focus-box-shadow: 0 0 0 .2rem #f7941d28; --bs-pagination-active-bg: var(--app-orange); --bs-pagination-active-border-color: var(--app-orange); }
 .footer { border-color: var(--app-border); color: var(--app-muted); }
+
+:root { --sidebar-width: 256px; --topbar-height: 60px; }
+body { font-weight: 400; }
+.app-content { margin-left: var(--sidebar-width); padding: calc(var(--topbar-height) + 16px) clamp(16px, 1.6vw, 26px) 32px; min-height:100vh; }
+.app-content > router-outlet + :not(jhi-van-ban) { display:block; padding:clamp(18px, 3vw, 42px); border:1px solid var(--app-border); border-radius:12px; background:#fff; }
+@media(max-width:900px) { .app-content { margin-left:0; } }
+@media(max-width:540px) { .app-content { padding:calc(var(--topbar-height) + 12px) 10px 20px; } }
+
+.app-content > router-outlet + jhi-login { max-width:460px; margin:clamp(24px,8vh,80px) auto; }
+.login-page .col-lg-6 { width:100%; }
+.login-page h1 { font-size:24px; font-weight:700; margin-bottom:22px; }
+.login-page label,.login-page .login-link { font-size:14px; }
+.login-page .btn-primary { width:100%; color:#372000; font-weight:600; }
